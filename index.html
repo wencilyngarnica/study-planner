@@ -1,0 +1,2152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyPlanner - Student Study Planner with Alarms</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --accent-color: #4cc9f0;
+            --success-color: #4ade80;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --light-color: #f8f9fa;
+            --dark-color: #1e293b;
+            --gray-color: #94a3b8;
+            --border-radius: 12px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .alarm-indicator {
+            position: relative;
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+        }
+
+        .alarm-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--danger-color);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            display: none;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary-color);
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .card-content {
+            margin-top: 15px;
+        }
+
+        /* Alarm Status */
+        .alarm-status {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            background-color: #f8fafc;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+        }
+
+        .alarm-toggle {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 26px;
+        }
+
+        .alarm-toggle input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .alarm-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .alarm-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        .alarm-toggle input:checked + .alarm-slider {
+            background-color: var(--success-color);
+        }
+
+        .alarm-toggle input:checked + .alarm-slider:before {
+            transform: translateX(24px);
+        }
+
+        /* Subject Cards */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .subject-card {
+            border-left: 5px solid;
+            padding: 15px;
+            position: relative;
+        }
+
+        .subject-color-1 { border-color: #4361ee; }
+        .subject-color-2 { border-color: #4cc9f0; }
+        .subject-color-3 { border-color: #4ade80; }
+        .subject-color-4 { border-color: #f59e0b; }
+        .subject-color-5 { border-color: #ef4444; }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .subject-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-icon:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Timer */
+        .timer-container {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .timer-display {
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .timer-btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .timer-btn.primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .timer-btn.secondary {
+            background-color: var(--gray-color);
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .timer-presets {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .preset-btn {
+            padding: 8px 15px;
+            border: 2px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .preset-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        /* Alarm Page */
+        .alarms-list {
+            margin-top: 20px;
+        }
+
+        .alarm-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 10px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .alarm-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .alarm-time {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            font-family: 'Courier New', monospace;
+        }
+
+        .alarm-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .alarm-label {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .alarm-subject {
+            color: var(--gray-color);
+            font-size: 0.9rem;
+        }
+
+        .alarm-recurrence {
+            display: flex;
+            gap: 5px;
+            margin-top: 5px;
+        }
+
+        .day-chip {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .day-chip.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .alarm-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-color);
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: var(--gray-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #64748b;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        /* Task List */
+        .task-list {
+            list-style: none;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            margin-right: 15px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 500;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: var(--gray-color);
+        }
+
+        .task-priority {
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .priority-medium {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: var(--warning-color);
+        }
+
+        .priority-low {
+            background-color: rgba(34, 197, 94, 0.1);
+            color: #16a34a;
+        }
+
+        /* Calendar */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 1px;
+            background-color: #e2e8f0;
+            border: 1px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .calendar-day {
+            background-color: white;
+            padding: 10px;
+            min-height: 100px;
+        }
+
+        .calendar-day-header {
+            background-color: #f1f5f9;
+            font-weight: 600;
+            text-align: center;
+            min-height: auto;
+        }
+
+        .calendar-event {
+            background-color: rgba(67, 97, 238, 0.1);
+            padding: 5px;
+            margin-top: 5px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* Alarm Modal */
+        .alarm-modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .days-selector {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .day-select-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #e2e8f0;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .day-select-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .sound-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .sound-option {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: var(--border-radius);
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .sound-option.active {
+            border-color: var(--primary-color);
+            background-color: rgba(67, 97, 238, 0.1);
+        }
+
+        .sound-option i {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.2rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+
+        /* Alarm Notification */
+        .alarm-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            z-index: 2000;
+            display: none;
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alarm-notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .alarm-notification-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .alarm-snooze-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            color: var(--gray-color);
+            margin-top: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .timer-display {
+                font-size: 3.5rem;
+            }
+            
+            .alarm-time {
+                font-size: 1.5rem;
+            }
+            
+            .sound-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-book-open"></i>
+                <span>StudyPlanner</span>
+            </div>
+            <div class="user-menu">
+                <div class="alarm-indicator" id="alarm-indicator">
+                    <i class="fas fa-bell"></i>
+                    <div class="alarm-badge" id="alarm-badge">3</div>
+                </div>
+                <div class="avatar">JS</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Alarm Notification -->
+    <div class="alarm-notification" id="alarm-notification">
+        <div class="alarm-notification-header">
+            <div class="alarm-notification-title">⏰ Study Time!</div>
+            <button class="modal-close" id="dismiss-alarm">&times;</button>
+        </div>
+        <div class="alarm-notification-body">
+            <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 10px;" id="alarm-notification-time">09:00 AM</div>
+            <div style="margin-bottom: 10px;" id="alarm-notification-text">Mathematics Study Session</div>
+            <div style="color: var(--gray-color); font-size: 0.9rem;" id="alarm-notification-subject">Subject: Mathematics</div>
+            
+            <div class="alarm-snooze-options">
+                <button class="btn btn-secondary" id="snooze-5">Snooze 5 min</button>
+                <button class="btn btn-secondary" id="snooze-10">Snooze 10 min</button>
+                <button class="btn btn-primary" id="dismiss-alarm-btn">Dismiss</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <nav class="sidebar-nav">
+                    <div class="nav-item active" data-page="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item" data-page="subjects">
+                        <i class="fas fa-book"></i>
+                        <span>Subjects</span>
+                    </div>
+                    <div class="nav-item" data-page="schedule">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Study Schedule</span>
+                    </div>
+                    <div class="nav-item" data-page="timer">
+                        <i class="fas fa-clock"></i>
+                        <span>Focus Timer</span>
+                    </div>
+                    <div class="nav-item" data-page="alarms">
+                        <i class="fas fa-bell"></i>
+                        <span>Alarms & Reminders</span>
+                    </div>
+                    <div class="nav-item" data-page="tasks">
+                        <i class="fas fa-tasks"></i>
+                        <span>Tasks & Deadlines</span>
+                    </div>
+                    <div class="nav-item" data-page="stats">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Statistics</span>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page active">
+                    <h1 style="margin-bottom: 20px;">Dashboard</h1>
+                    <div class="dashboard-grid">
+                        <!-- Alarm Status Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Alarm Status</h3>
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="alarm-status">
+                                    <span>All Alarms</span>
+                                    <label class="alarm-toggle">
+                                        <input type="checkbox" id="global-alarm-toggle" checked>
+                                        <span class="alarm-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="alarm-status">
+                                    <span>Study Session Alarms</span>
+                                    <label class="alarm-toggle">
+                                        <input type="checkbox" id="study-alarm-toggle" checked>
+                                        <span class="alarm-slider"></span>
+                                    </label>
+                                </div>
+                                <div class="alarm-status">
+                                    <span>Deadline Reminders</span>
+                                    <label class="alarm-toggle">
+                                        <input type="checkbox" id="deadline-alarm-toggle" checked>
+                                        <span class="alarm-slider"></span>
+                                    </label>
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" id="test-alarm-btn">
+                                    <i class="fas fa-bell"></i> Test Alarm Sound
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Today's Schedule -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Today's Study Schedule</h3>
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="task-list">
+                                    <div class="task-item">
+                                        <div class="task-content">
+                                            <div class="task-title">Mathematics Revision</div>
+                                            <div class="task-meta">
+                                                <span>2:00 PM - 3:30 PM</span>
+                                                <span class="task-priority priority-high">Alarm Set</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="task-item">
+                                        <div class="task-content">
+                                            <div class="task-title">Chemistry Lab Report</div>
+                                            <div class="task-meta">
+                                                <span>4:00 PM - 5:00 PM</span>
+                                                <span class="task-priority priority-medium">Alarm Set</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="task-item">
+                                        <div class="task-content">
+                                            <div class="task-title">English Literature Reading</div>
+                                            <div class="task-meta">
+                                                <span>7:00 PM - 8:00 PM</span>
+                                                <span class="task-priority priority-low">No Alarm</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Deadlines -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Upcoming Deadlines</h3>
+                                <i class="fas fa-exclamation-circle"></i>
+                            </div>
+                            <div class="card-content">
+                                <div class="task-list">
+                                    <div class="task-item">
+                                        <div class="task-content">
+                                            <div class="task-title">Physics Assignment</div>
+                                            <div class="task-meta">
+                                                <span>Due: Tomorrow</span>
+                                                <span class="task-priority priority-high">Reminder Set</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="task-item">
+                                        <div class="task-content">
+                                            <div class="task-title">History Essay</div>
+                                            <div class="task-meta">
+                                                <span>Due: 3 days</span>
+                                                <span class="task-priority priority-medium">Reminder Set</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="task-item">
+                                        <div class="task-content">
+                                            <div class="task-title">Biology Quiz</div>
+                                            <div class="task-meta">
+                                                <span>Due: 5 days</span>
+                                                <span class="task-priority priority-medium">No Reminder</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Timer -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Quick Timer</h3>
+                                <i class="fas fa-stopwatch"></i>
+                            </div>
+                            <div class="card-content">
+                                <div style="text-align: center;">
+                                    <div class="timer-display" id="quick-timer-display">25:00</div>
+                                    <div class="timer-controls">
+                                        <button class="timer-btn primary" id="quick-start-timer">Start</button>
+                                        <button class="timer-btn secondary" id="quick-reset-timer">Reset</button>
+                                    </div>
+                                    <div style="margin-top: 15px;">
+                                        <label class="form-label">Set Timer Alarm</label>
+                                        <select class="form-input" id="timer-alarm-select">
+                                            <option value="none">No Alarm</option>
+                                            <option value="gentle">Gentle Bell</option>
+                                            <option value="classic">Classic Alarm</option>
+                                            <option value="chime">Chime</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subjects Page -->
+                <div id="subjects" class="page">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h1>Subjects</h1>
+                        <button class="btn btn-primary" id="add-subject-btn">
+                            <i class="fas fa-plus"></i> Add Subject
+                        </button>
+                    </div>
+                    <div class="subject-grid">
+                        <!-- Subject Cards will be dynamically added here -->
+                        <div class="card subject-card subject-color-1">
+                            <div class="subject-header">
+                                <h3>Mathematics</h3>
+                                <div class="subject-actions">
+                                    <button class="btn-icon edit-subject"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete-subject"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <p><strong>Schedule:</strong> Mon, Wed, Fri - 2:00 PM</p>
+                            <p><strong>Weekly Goal:</strong> 10 hours</p>
+                            <p><strong>Alarms:</strong> 3 scheduled</p>
+                        </div>
+                        <div class="card subject-card subject-color-2">
+                            <div class="subject-header">
+                                <h3>Physics</h3>
+                                <div class="subject-actions">
+                                    <button class="btn-icon edit-subject"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete-subject"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <p><strong>Schedule:</strong> Tue, Thu - 4:00 PM</p>
+                            <p><strong>Weekly Goal:</strong> 7 hours</p>
+                            <p><strong>Alarms:</strong> 2 scheduled</p>
+                        </div>
+                        <div class="card subject-card subject-color-3">
+                            <div class="subject-header">
+                                <h3>Chemistry</h3>
+                                <div class="subject-actions">
+                                    <button class="btn-icon edit-subject"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete-subject"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <p><strong>Schedule:</strong> Mon, Wed - 3:00 PM</p>
+                            <p><strong>Weekly Goal:</strong> 6 hours</p>
+                            <p><strong>Alarms:</strong> 1 scheduled</p>
+                        </div>
+                        <div class="card subject-card subject-color-4">
+                            <div class="subject-header">
+                                <h3>English Literature</h3>
+                                <div class="subject-actions">
+                                    <button class="btn-icon edit-subject"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-icon delete-subject"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                            <p><strong>Schedule:</strong> Tue, Thu - 6:00 PM</p>
+                            <p><strong>Weekly Goal:</strong> 5 hours</p>
+                            <p><strong>Alarms:</strong> 0 scheduled</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Schedule Page -->
+                <div id="schedule" class="page">
+                    <div class="calendar-header">
+                        <h1>Study Schedule</h1>
+                        <div class="calendar-nav">
+                            <button class="btn btn-secondary"><i class="fas fa-chevron-left"></i></button>
+                            <span style="font-weight: 600; padding: 0 15px;">November 2023</span>
+                            <button class="btn btn-secondary"><i class="fas fa-chevron-right"></i></button>
+                            <button class="btn btn-primary" id="add-session-btn">
+                                <i class="fas fa-plus"></i> Add Session
+                            </button>
+                        </div>
+                    </div>
+                    <div class="calendar-grid">
+                        <div class="calendar-day calendar-day-header">Sun</div>
+                        <div class="calendar-day calendar-day-header">Mon</div>
+                        <div class="calendar-day calendar-day-header">Tue</div>
+                        <div class="calendar-day calendar-day-header">Wed</div>
+                        <div class="calendar-day calendar-day-header">Thu</div>
+                        <div class="calendar-day calendar-day-header">Fri</div>
+                        <div class="calendar-day calendar-day-header">Sat</div>
+                        
+                        <!-- Calendar days will be dynamically generated -->
+                        <div class="calendar-day">
+                            <div class="calendar-date">26</div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-date">27</div>
+                            <div class="calendar-event" style="background-color: rgba(67, 97, 238, 0.1);">
+                                <div>Math - 2:00 PM</div>
+                                <small><i class="fas fa-bell"></i> Alarm set</small>
+                            </div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-date">28</div>
+                            <div class="calendar-event" style="background-color: rgba(76, 201, 240, 0.1);">
+                                <div>Physics - 4:00 PM</div>
+                                <small><i class="fas fa-bell"></i> Alarm set</small>
+                            </div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-date">29</div>
+                            <div class="calendar-event" style="background-color: rgba(67, 97, 238, 0.1);">
+                                <div>Math - 2:00 PM</div>
+                                <small><i class="fas fa-bell"></i> Alarm set</small>
+                            </div>
+                            <div class="calendar-event" style="background-color: rgba(74, 222, 128, 0.1);">
+                                <div>Chemistry - 3:00 PM</div>
+                            </div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-date">30</div>
+                            <div class="calendar-event" style="background-color: rgba(76, 201, 240, 0.1);">
+                                <div>Physics - 4:00 PM</div>
+                                <small><i class="fas fa-bell"></i> Alarm set</small>
+                            </div>
+                            <div class="calendar-event" style="background-color: rgba(245, 158, 11, 0.1);">
+                                <div>English - 6:00 PM</div>
+                            </div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-date">1</div>
+                            <div class="calendar-event" style="background-color: rgba(67, 97, 238, 0.1);">
+                                <div>Math - 2:00 PM</div>
+                                <small><i class="fas fa-bell"></i> Alarm set</small>
+                            </div>
+                        </div>
+                        <div class="calendar-day">
+                            <div class="calendar-date">2</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timer Page -->
+                <div id="timer" class="page">
+                    <div class="timer-container">
+                        <h1>Focus Timer</h1>
+                        <p style="color: var(--gray-color); margin-bottom: 20px;">Set a timer for focused study sessions</p>
+                        
+                        <div class="timer-display" id="timer-display">25:00</div>
+                        
+                        <div class="timer-controls">
+                            <button class="timer-btn primary" id="start-timer-btn">Start</button>
+                            <button class="timer-btn secondary" id="pause-timer-btn">Pause</button>
+                            <button class="timer-btn secondary" id="reset-timer-btn">Reset</button>
+                        </div>
+                        
+                        <div class="timer-presets">
+                            <button class="preset-btn" data-time="25">Pomodoro (25 min)</button>
+                            <button class="preset-btn" data-time="15">Short Break (15 min)</button>
+                            <button class="preset-btn" data-time="5">Quick Break (5 min)</button>
+                            <button class="preset-btn" data-time="45">Long Session (45 min)</button>
+                        </div>
+                        
+                        <div style="margin-top: 40px;">
+                            <h3 style="margin-bottom: 15px;">Timer Alarm Settings</h3>
+                            <div style="display: flex; gap: 15px; align-items: center; justify-content: center;">
+                                <div class="form-group" style="flex: 1;">
+                                    <label class="form-label">Alarm Sound</label>
+                                    <select class="form-input" id="timer-alarm-sound">
+                                        <option value="gentle">Gentle Bell</option>
+                                        <option value="classic">Classic Alarm</option>
+                                        <option value="chime">Chime</option>
+                                        <option value="beep">Beep</option>
+                                        <option value="none">No Alarm</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Volume</label>
+                                    <input type="range" class="form-input" id="alarm-volume" min="0" max="100" value="70">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alarms Page -->
+                <div id="alarms" class="page">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h1>Alarms & Reminders</h1>
+                        <button class="btn btn-primary" id="add-alarm-btn">
+                            <i class="fas fa-plus"></i> Add Alarm
+                        </button>
+                    </div>
+                    
+                    <div class="alarms-list">
+                        <!-- Active Alarms -->
+                        <div class="alarm-item">
+                            <div class="alarm-info">
+                                <div class="alarm-time">14:00</div>
+                                <div class="alarm-details">
+                                    <div class="alarm-label">Mathematics Study Session</div>
+                                    <div class="alarm-subject">Subject: Mathematics</div>
+                                    <div class="alarm-recurrence">
+                                        <div class="day-chip active">M</div>
+                                        <div class="day-chip">T</div>
+                                        <div class="day-chip active">W</div>
+                                        <div class="day-chip">T</div>
+                                        <div class="day-chip active">F</div>
+                                        <div class="day-chip">S</div>
+                                        <div class="day-chip">S</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alarm-actions">
+                                <label class="alarm-toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="alarm-slider"></span>
+                                </label>
+                                <button class="btn-icon edit-alarm"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon delete-alarm"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="alarm-item">
+                            <div class="alarm-info">
+                                <div class="alarm-time">16:00</div>
+                                <div class="alarm-details">
+                                    <div class="alarm-label">Physics Study Session</div>
+                                    <div class="alarm-subject">Subject: Physics</div>
+                                    <div class="alarm-recurrence">
+                                        <div class="day-chip">M</div>
+                                        <div class="day-chip active">T</div>
+                                        <div class="day-chip">W</div>
+                                        <div class="day-chip active">T</div>
+                                        <div class="day-chip">F</div>
+                                        <div class="day-chip">S</div>
+                                        <div class="day-chip">S</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alarm-actions">
+                                <label class="alarm-toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="alarm-slider"></span>
+                                </label>
+                                <button class="btn-icon edit-alarm"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon delete-alarm"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="alarm-item">
+                            <div class="alarm-info">
+                                <div class="alarm-time">09:00</div>
+                                <div class="alarm-details">
+                                    <div class="alarm-label">Physics Assignment Due</div>
+                                    <div class="alarm-subject">Deadline Reminder</div>
+                                    <div class="alarm-recurrence">
+                                        <div class="day-chip">M</div>
+                                        <div class="day-chip">T</div>
+                                        <div class="day-chip">W</div>
+                                        <div class="day-chip">T</div>
+                                        <div class="day-chip active">F</div>
+                                        <div class="day-chip">S</div>
+                                        <div class="day-chip">S</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alarm-actions">
+                                <label class="alarm-toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="alarm-slider"></span>
+                                </label>
+                                <button class="btn-icon edit-alarm"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon delete-alarm"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="alarm-item">
+                            <div class="alarm-info">
+                                <div class="alarm-time">18:00</div>
+                                <div class="alarm-details">
+                                    <div class="alarm-label">Daily Study Goal Check</div>
+                                    <div class="alarm-subject">Daily Reminder</div>
+                                    <div class="alarm-recurrence">
+                                        <div class="day-chip active">M</div>
+                                        <div class="day-chip active">T</div>
+                                        <div class="day-chip active">W</div>
+                                        <div class="day-chip active">T</div>
+                                        <div class="day-chip active">F</div>
+                                        <div class="day-chip">S</div>
+                                        <div class="day-chip">S</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alarm-actions">
+                                <label class="alarm-toggle">
+                                    <input type="checkbox">
+                                    <span class="alarm-slider"></span>
+                                </label>
+                                <button class="btn-icon edit-alarm"><i class="fas fa-edit"></i></button>
+                                <button class="btn-icon delete-alarm"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tasks Page -->
+                <div id="tasks" class="page">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h1>Tasks & Deadlines</h1>
+                        <button class="btn btn-primary" id="add-task-btn">
+                            <i class="fas fa-plus"></i> Add Task
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-content">
+                            <div class="task-list">
+                                <div class="task-item">
+                                    <div class="task-checkbox">
+                                        <input type="checkbox">
+                                    </div>
+                                    <div class="task-content">
+                                        <div class="task-title">Complete Physics Assignment</div>
+                                        <div class="task-meta">
+                                            <span><i class="far fa-calendar"></i> Due: Tomorrow</span>
+                                            <span><i class="fas fa-book"></i> Physics</span>
+                                            <span><i class="fas fa-bell"></i> Alarm Set</span>
+                                            <span class="task-priority priority-high">High Priority</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-checkbox">
+                                        <input type="checkbox">
+                                    </div>
+                                    <div class="task-content">
+                                        <div class="task-title">Write History Essay</div>
+                                        <div class="task-meta">
+                                            <span><i class="far fa-calendar"></i> Due: 3 days</span>
+                                            <span><i class="fas fa-book"></i> History</span>
+                                            <span><i class="fas fa-bell"></i> Alarm Set</span>
+                                            <span class="task-priority priority-medium">Medium Priority</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="task-item">
+                                    <div class="task-checkbox">
+                                        <input type="checkbox">
+                                    </div>
+                                    <div class="task-content">
+                                        <div class="task-title">Study for Biology Quiz</div>
+                                        <div class="task-meta">
+                                            <span><i class="far fa-calendar"></i> Due: 5 days</span>
+                                            <span><i class="fas fa-book"></i> Biology</span>
+                                            <span><i class="fas fa-bell-slash"></i> No Alarm</span>
+                                            <span class="task-priority priority-medium">Medium Priority</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Page -->
+                <div id="stats" class="page">
+                    <h1 style="margin-bottom: 20px;">Study Statistics</h1>
+                    
+                    <div class="stats-grid" style="margin-bottom: 30px;">
+                        <div class="card stat-card">
+                            <div class="stat-value">18.5</div>
+                            <div class="stat-label">Hours This Week</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">Study Sessions</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value">92%</div>
+                            <div class="stat-label">Goal Completion</div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Alarms Set</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add/Edit Alarm Modal -->
+    <div class="modal" id="alarm-modal">
+        <div class="alarm-modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="alarm-modal-title">Add New Alarm</h3>
+                <button class="modal-close" id="close-alarm-modal">&times;</button>
+            </div>
+            <form id="alarm-form">
+                <div class="form-group">
+                    <label class="form-label" for="alarm-name">Alarm Name</label>
+                    <input type="text" class="form-input" id="alarm-name" placeholder="e.g., Mathematics Study Session" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="alarm-time">Time</label>
+                        <input type="time" class="form-input" id="alarm-time" value="14:00" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="alarm-type">Alarm Type</label>
+                        <select class="form-input" id="alarm-type">
+                            <option value="study">Study Session</option>
+                            <option value="deadline">Deadline Reminder</option>
+                            <option value="break">Break Reminder</option>
+                            <option value="daily">Daily Goal Check</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Repeat Days</label>
+                    <div class="days-selector">
+                        <button type="button" class="day-select-btn" data-day="mon">M</button>
+                        <button type="button" class="day-select-btn" data-day="tue">T</button>
+                        <button type="button" class="day-select-btn" data-day="wed">W</button>
+                        <button type="button" class="day-select-btn" data-day="thu">T</button>
+                        <button type="button" class="day-select-btn" data-day="fri">F</button>
+                        <button type="button" class="day-select-btn" data-day="sat">S</button>
+                        <button type="button" class="day-select-btn" data-day="sun">S</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="alarm-subject">Subject (Optional)</label>
+                    <select class="form-input" id="alarm-subject">
+                        <option value="">None</option>
+                        <option>Mathematics</option>
+                        <option>Physics</option>
+                        <option>Chemistry</option>
+                        <option>English Literature</option>
+                        <option>History</option>
+                        <option>Biology</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Alarm Sound</label>
+                    <div class="sound-options">
+                        <div class="sound-option active" data-sound="gentle">
+                            <i class="fas fa-bell"></i>
+                            <span>Gentle Bell</span>
+                        </div>
+                        <div class="sound-option" data-sound="classic">
+                            <i class="fas fa-clock"></i>
+                            <span>Classic Alarm</span>
+                        </div>
+                        <div class="sound-option" data-sound="chime">
+                            <i class="fas fa-music"></i>
+                            <span>Chime</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label" for="alarm-notes">Notes (Optional)</label>
+                    <textarea class="form-input" id="alarm-notes" rows="3" placeholder="Any additional notes..."></textarea>
+                </div>
+                
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Alarm</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-alarm">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Subject Modal -->
+    <div class="modal" id="subject-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="subject-modal-title">Add New Subject</h3>
+                <button class="modal-close" id="close-subject-modal">&times;</button>
+            </div>
+            <form id="subject-form">
+                <div class="form-group">
+                    <label class="form-label" for="subject-name">Subject Name</label>
+                    <input type="text" class="form-input" id="subject-name" placeholder="e.g., Mathematics" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="subject-color">Color</label>
+                    <select class="form-input" id="subject-color">
+                        <option value="1">Blue</option>
+                        <option value="2">Light Blue</option>
+                        <option value="3">Green</option>
+                        <option value="4">Orange</option>
+                        <option value="5">Red</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Auto-create study alarms</label>
+                    <label class="alarm-toggle">
+                        <input type="checkbox" id="auto-alarms" checked>
+                        <span class="alarm-slider"></span>
+                    </label>
+                    <small style="color: var(--gray-color); display: block; margin-top: 5px;">Automatically create alarms for scheduled study sessions</small>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 20px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Subject</button>
+                    <button type="button" class="btn btn-secondary" id="cancel-subject">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Alarm System
+        class AlarmSystem {
+            constructor() {
+                this.alarms = [];
+                this.activeAlarms = 0;
+                this.audioContext = null;
+                this.currentAlarmSound = null;
+                this.alarmCheckInterval = null;
+                
+                // Sample alarms
+                this.alarms = [
+                    {
+                        id: 1,
+                        name: "Mathematics Study Session",
+                        time: "14:00",
+                        days: [1, 3, 5], // Monday, Wednesday, Friday
+                        subject: "Mathematics",
+                        type: "study",
+                        sound: "gentle",
+                        active: true,
+                        snoozed: false,
+                        snoozeUntil: null
+                    },
+                    {
+                        id: 2,
+                        name: "Physics Study Session",
+                        time: "16:00",
+                        days: [2, 4], // Tuesday, Thursday
+                        subject: "Physics",
+                        type: "study",
+                        sound: "classic",
+                        active: true,
+                        snoozed: false,
+                        snoozeUntil: null
+                    },
+                    {
+                        id: 3,
+                        name: "Physics Assignment Due",
+                        time: "09:00",
+                        days: [5], // Friday
+                        subject: "Physics",
+                        type: "deadline",
+                        sound: "chime",
+                        active: true,
+                        snoozed: false,
+                        snoozeUntil: null
+                    }
+                ];
+                
+                this.updateActiveAlarmCount();
+                this.startAlarmChecker();
+            }
+            
+            updateActiveAlarmCount() {
+                this.activeAlarms = this.alarms.filter(alarm => alarm.active).length;
+                document.getElementById('alarm-badge').textContent = this.activeAlarms;
+                document.getElementById('alarm-badge').style.display = this.activeAlarms > 0 ? 'flex' : 'none';
+            }
+            
+            startAlarmChecker() {
+                // Check for alarms every 10 seconds
+                this.alarmCheckInterval = setInterval(() => this.checkAlarms(), 10000);
+            }
+            
+            checkAlarms() {
+                const now = new Date();
+                const currentDay = now.getDay(); // 0 = Sunday, 1 = Monday, etc.
+                const currentTime = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                
+                for (const alarm of this.alarms) {
+                    if (!alarm.active || alarm.snoozed) continue;
+                    
+                    // Check if alarm is set for today
+                    if (alarm.days.includes(currentDay) && alarm.time === currentTime) {
+                        this.triggerAlarm(alarm);
+                    }
+                }
+            }
+            
+            triggerAlarm(alarm) {
+                // Show notification
+                document.getElementById('alarm-notification-time').textContent = alarm.time;
+                document.getElementById('alarm-notification-text').textContent = alarm.name;
+                document.getElementById('alarm-notification-subject').textContent = `Subject: ${alarm.subject}`;
+                
+                const notification = document.getElementById('alarm-notification');
+                notification.style.display = 'block';
+                
+                // Play alarm sound
+                this.playAlarmSound(alarm.sound);
+                
+                // Mark as snoozed to prevent multiple triggers
+                alarm.snoozed = true;
+            }
+            
+            playAlarmSound(soundType) {
+                // Create audio context if not exists
+                if (!this.audioContext) {
+                    this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                
+                // Stop any existing sound
+                if (this.currentAlarmSound) {
+                    this.currentAlarmSound.stop();
+                }
+                
+                // Create oscillator for alarm sound
+                const oscillator = this.audioContext.createOscillator();
+                const gainNode = this.audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(this.audioContext.destination);
+                
+                // Set sound based on type
+                switch(soundType) {
+                    case 'gentle':
+                        oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime);
+                        oscillator.frequency.setValueAtTime(600, this.audioContext.currentTime + 0.5);
+                        oscillator.type = 'sine';
+                        break;
+                    case 'classic':
+                        oscillator.frequency.setValueAtTime(1000, this.audioContext.currentTime);
+                        oscillator.frequency.setValueAtTime(800, this.audioContext.currentTime + 0.2);
+                        oscillator.type = 'square';
+                        break;
+                    case 'chime':
+                        oscillator.frequency.setValueAtTime(523.25, this.audioContext.currentTime); // C5
+                        oscillator.frequency.setValueAtTime(659.25, this.audioContext.currentTime + 0.3); // E5
+                        oscillator.frequency.setValueAtTime(783.99, this.audioContext.currentTime + 0.6); // G5
+                        oscillator.type = 'sine';
+                        break;
+                    case 'beep':
+                        oscillator.frequency.setValueAtTime(1000, this.audioContext.currentTime);
+                        oscillator.type = 'sawtooth';
+                        break;
+                }
+                
+                // Set volume
+                const volume = document.getElementById('alarm-volume') ? 
+                    document.getElementById('alarm-volume').value / 100 : 0.7;
+                gainNode.gain.setValueAtTime(volume, this.audioContext.currentTime);
+                
+                // Start and stop
+                oscillator.start();
+                this.currentAlarmSound = oscillator;
+                
+                // Stop after 5 seconds
+                setTimeout(() => {
+                    if (this.currentAlarmSound === oscillator) {
+                        oscillator.stop();
+                    }
+                }, 5000);
+            }
+            
+            stopAlarmSound() {
+                if (this.currentAlarmSound) {
+                    this.currentAlarmSound.stop();
+                    this.currentAlarmSound = null;
+                }
+            }
+            
+            snoozeAlarm(alarmId, minutes) {
+                const alarm = this.alarms.find(a => a.id === alarmId);
+                if (alarm) {
+                    alarm.snoozed = true;
+                    alarm.snoozeUntil = new Date(Date.now() + minutes * 60000);
+                    
+                    // Hide notification
+                    document.getElementById('alarm-notification').style.display = 'none';
+                    this.stopAlarmSound();
+                    
+                    // Schedule to unsnooze after minutes
+                    setTimeout(() => {
+                        alarm.snoozed = false;
+                    }, minutes * 60000);
+                }
+            }
+            
+            dismissAlarm(alarmId) {
+                const alarm = this.alarms.find(a => a.id === alarmId);
+                if (alarm) {
+                    alarm.snoozed = false;
+                    document.getElementById('alarm-notification').style.display = 'none';
+                    this.stopAlarmSound();
+                }
+            }
+            
+            addAlarm(alarmData) {
+                const newAlarm = {
+                    id: Date.now(),
+                    ...alarmData,
+                    active: true,
+                    snoozed: false,
+                    snoozeUntil: null
+                };
+                this.alarms.push(newAlarm);
+                this.updateActiveAlarmCount();
+                return newAlarm;
+            }
+            
+            updateAlarm(id, alarmData) {
+                const index = this.alarms.findIndex(a => a.id === id);
+                if (index !== -1) {
+                    this.alarms[index] = { ...this.alarms[index], ...alarmData };
+                    this.updateActiveAlarmCount();
+                }
+            }
+            
+            deleteAlarm(id) {
+                this.alarms = this.alarms.filter(a => a.id !== id);
+                this.updateActiveAlarmCount();
+            }
+            
+            toggleAlarm(id) {
+                const alarm = this.alarms.find(a => a.id === id);
+                if (alarm) {
+                    alarm.active = !alarm.active;
+                    this.updateActiveAlarmCount();
+                }
+            }
+        }
+
+        // Initialize alarm system
+        const alarmSystem = new AlarmSystem();
+
+        // Navigation functionality
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all nav items
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                // Add active class to clicked nav item
+                this.classList.add('active');
+                
+                // Get the page to show
+                const pageId = this.getAttribute('data-page');
+                
+                // Hide all pages
+                document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+                
+                // Show the selected page
+                document.getElementById(pageId).classList.add('active');
+            });
+        });
+
+        // Timer functionality
+        let timerInterval;
+        let timerRunning = false;
+        let timeLeft = 25 * 60; // 25 minutes in seconds
+        
+        const timerDisplay = document.getElementById('timer-display');
+        const startBtn = document.getElementById('start-timer-btn');
+        const pauseBtn = document.getElementById('pause-timer-btn');
+        const resetBtn = document.getElementById('reset-timer-btn');
+        
+        // Quick timer
+        let quickTimerInterval;
+        let quickTimerRunning = false;
+        let quickTimeLeft = 25 * 60;
+        const quickTimerDisplay = document.getElementById('quick-timer-display');
+        
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function updateQuickTimerDisplay() {
+            const minutes = Math.floor(quickTimeLeft / 60);
+            const seconds = quickTimeLeft % 60;
+            quickTimerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        function startTimer() {
+            if (!timerRunning) {
+                timerRunning = true;
+                timerInterval = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                        
+                        // Check if timer reached 0
+                        if (timeLeft === 0) {
+                            clearInterval(timerInterval);
+                            timerRunning = false;
+                            
+                            // Trigger timer alarm
+                            const alarmSound = document.getElementById('timer-alarm-sound').value;
+                            if (alarmSound !== 'none') {
+                                alarmSystem.playAlarmSound(alarmSound);
+                                alert("Time's up! Take a break.");
+                            }
+                        }
+                    }
+                }, 1000);
+            }
+        }
+        
+        function startQuickTimer() {
+            if (!quickTimerRunning) {
+                quickTimerRunning = true;
+                quickTimerInterval = setInterval(() => {
+                    if (quickTimeLeft > 0) {
+                        quickTimeLeft--;
+                        updateQuickTimerDisplay();
+                        
+                        // Check if timer reached 0
+                        if (quickTimeLeft === 0) {
+                            clearInterval(quickTimerInterval);
+                            quickTimerRunning = false;
+                            
+                            // Trigger timer alarm
+                            const alarmSound = document.getElementById('timer-alarm-select').value;
+                            if (alarmSound !== 'none') {
+                                alarmSystem.playAlarmSound(alarmSound);
+                            }
+                        }
+                    }
+                }, 1000);
+            }
+        }
+        
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+        }
+        
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerRunning = false;
+            timeLeft = 25 * 60;
+            updateTimerDisplay();
+        }
+        
+        function resetQuickTimer() {
+            clearInterval(quickTimerInterval);
+            quickTimerRunning = false;
+            quickTimeLeft = 25 * 60;
+            updateQuickTimerDisplay();
+        }
+        
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+        
+        // Quick timer controls
+        document.getElementById('quick-start-timer').addEventListener('click', startQuickTimer);
+        document.getElementById('quick-reset-timer').addEventListener('click', resetQuickTimer);
+        
+        // Timer preset buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const minutes = parseInt(this.getAttribute('data-time'));
+                timeLeft = minutes * 60;
+                updateTimerDisplay();
+                
+                // If timer is running, restart it with new time
+                if (timerRunning) {
+                    clearInterval(timerInterval);
+                    startTimer();
+                }
+            });
+        });
+        
+        // Modal functionality
+        const alarmModal = document.getElementById('alarm-modal');
+        const subjectModal = document.getElementById('subject-modal');
+        const addAlarmBtn = document.getElementById('add-alarm-btn');
+        const addSubjectBtn = document.getElementById('add-subject-btn');
+        const closeAlarmModal = document.getElementById('close-alarm-modal');
+        const closeSubjectModal = document.getElementById('close-subject-modal');
+        const cancelAlarm = document.getElementById('cancel-alarm');
+        const cancelSubject = document.getElementById('cancel-subject');
+        
+        // Open modals
+        addAlarmBtn.addEventListener('click', () => {
+            alarmModal.classList.add('active');
+            resetDaySelectors();
+        });
+        
+        addSubjectBtn.addEventListener('click', () => {
+            subjectModal.classList.add('active');
+        });
+        
+        // Close modals
+        closeAlarmModal.addEventListener('click', () => {
+            alarmModal.classList.remove('active');
+        });
+        
+        closeSubjectModal.addEventListener('click', () => {
+            subjectModal.classList.remove('active');
+        });
+        
+        cancelAlarm.addEventListener('click', () => {
+            alarmModal.classList.remove('active');
+        });
+        
+        cancelSubject.addEventListener('click', () => {
+            subjectModal.classList.remove('active');
+        });
+        
+        // Close modals when clicking outside
+        window.addEventListener('click', (e) => {
+            if (e.target === alarmModal) {
+                alarmModal.classList.remove('active');
+            }
+            if (e.target === subjectModal) {
+                subjectModal.classList.remove('active');
+            }
+        });
+        
+        // Day selector functionality
+        function resetDaySelectors() {
+            document.querySelectorAll('.day-select-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+        }
+        
+        document.querySelectorAll('.day-select-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.classList.toggle('active');
+            });
+        });
+        
+        // Sound selector functionality
+        document.querySelectorAll('.sound-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.sound-option').forEach(opt => {
+                    opt.classList.remove('active');
+                });
+                this.classList.add('active');
+            });
+        });
+        
+        // Alarm form submission
+        document.getElementById('alarm-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('alarm-name').value;
+            const time = document.getElementById('alarm-time').value;
+            const type = document.getElementById('alarm-type').value;
+            const subject = document.getElementById('alarm-subject').value;
+            const sound = document.querySelector('.sound-option.active').getAttribute('data-sound');
+            
+            // Get selected days
+            const selectedDays = [];
+            document.querySelectorAll('.day-select-btn.active').forEach(btn => {
+                const day = btn.getAttribute('data-day');
+                const dayMap = { mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, sun: 0 };
+                selectedDays.push(dayMap[day]);
+            });
+            
+            // Add alarm
+            const newAlarm = alarmSystem.addAlarm({
+                name,
+                time,
+                days: selectedDays,
+                subject,
+                type,
+                sound
+            });
+            
+            // Add to UI
+            addAlarmToUI(newAlarm);
+            
+            // Close modal
+            alarmModal.classList.remove('active');
+            
+            // Reset form
+            e.target.reset();
+        });
+        
+        function addAlarmToUI(alarm) {
+            const alarmsList = document.querySelector('.alarms-list');
+            
+            // Convert day numbers to letters
+            const dayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+            let dayChips = '';
+            for (let i = 0; i < 7; i++) {
+                const isActive = alarm.days.includes(i);
+                dayChips += `<div class="day-chip ${isActive ? 'active' : ''}">${dayLetters[i]}</div>`;
+            }
+            
+            const alarmItem = document.createElement('div');
+            alarmItem.className = 'alarm-item';
+            alarmItem.id = `alarm-${alarm.id}`;
+            alarmItem.innerHTML = `
+                <div class="alarm-info">
+                    <div class="alarm-time">${alarm.time}</div>
+                    <div class="alarm-details">
+                        <div class="alarm-label">${alarm.name}</div>
+                        <div class="alarm-subject">${alarm.subject ? `Subject: ${alarm.subject}` : 'General Alarm'}</div>
+                        <div class="alarm-recurrence">
+                            ${dayChips}
+                        </div>
+                    </div>
+                </div>
+                <div class="alarm-actions">
+                    <label class="alarm-toggle">
+                        <input type="checkbox" ${alarm.active ? 'checked' : ''}>
+                        <span class="alarm-slider"></span>
+                    </label>
+                    <button class="btn-icon edit-alarm"><i class="fas fa-edit"></i></button>
+                    <button class="btn-icon delete-alarm"><i class="fas fa-trash"></i></button>
+                </div>
+            `;
+            
+            alarmsList.appendChild(alarmItem);
+            
+            // Add event listeners to new alarm
+            const toggle = alarmItem.querySelector('.alarm-toggle input');
+            toggle.addEventListener('change', () => {
+                alarmSystem.toggleAlarm(alarm.id);
+            });
+            
+            alarmItem.querySelector('.delete-alarm').addEventListener('click', () => {
+                if (confirm('Are you sure you want to delete this alarm?')) {
+                    alarmSystem.deleteAlarm(alarm.id);
+                    alarmItem.remove();
+                }
+            });
+        }
+        
+        // Subject form submission
+        document.getElementById('subject-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Subject saved! (In a real app, this would save to a database)');
+            subjectModal.classList.remove('active');
+        });
+        
+        // Test alarm button
+        document.getElementById('test-alarm-btn').addEventListener('click', () => {
+            alarmSystem.playAlarmSound('gentle');
+        });
+        
+        // Alarm notification controls
+        document.getElementById('dismiss-alarm').addEventListener('click', () => {
+            document.getElementById('alarm-notification').style.display = 'none';
+            alarmSystem.stopAlarmSound();
+        });
+        
+        document.getElementById('dismiss-alarm-btn').addEventListener('click', () => {
+            document.getElementById('alarm-notification').style.display = 'none';
+            alarmSystem.stopAlarmSound();
+        });
+        
+        document.getElementById('snooze-5').addEventListener('click', () => {
+            alarmSystem.snoozeAlarm(1, 5); // Assuming alarm with id 1
+        });
+        
+        document.getElementById('snooze-10').addEventListener('click', () => {
+            alarmSystem.snoozeAlarm(1, 10); // Assuming alarm with id 1
+        });
+        
+        // Alarm indicator click
+        document.getElementById('alarm-indicator').addEventListener('click', () => {
+            // Navigate to alarms page
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelector('[data-page="alarms"]').classList.add('active');
+            
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById('alarms').classList.add('active');
+        });
+        
+        // Global alarm toggles
+        document.getElementById('global-alarm-toggle').addEventListener('change', function() {
+            const isChecked = this.checked;
+            alarmSystem.alarms.forEach(alarm => {
+                alarm.active = isChecked;
+            });
+            alarmSystem.updateActiveAlarmCount();
+        });
+        
+        // Initialize timer displays
+        updateTimerDisplay();
+        updateQuickTimerDisplay();
+        
+        // Test alarm after 3 seconds (for demo purposes)
+        setTimeout(() => {
+            // alarmSystem.playAlarmSound('gentle');
+        }, 3000);
+    </script>
+</body>
+</html>
